@@ -1,0 +1,8 @@
+{
+  "modelVersion": "6.1.1",
+  "name": "physfit",
+  "version": "1.0.0",
+  "description": "物理刷题（中考/高考双题库）· HarmonyOS Lite Wearable",
+  "dependencies": {},
+  "devDependencies": { "@ohos/hypium": "1.0.25" }
+}

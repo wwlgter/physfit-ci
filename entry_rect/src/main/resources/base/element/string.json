@@ -1,0 +1,16 @@
+{
+  "string": [
+    {
+      "name": "app_name",
+      "value": "物理刷题"
+    },
+    {
+      "name": "MainAbility_label",
+      "value": "物理刷题"
+    },
+    {
+      "name": "MainAbility_desc",
+      "value": "物理刷题：中考 1500 题 / 高考 2000 题，答完即出解析"
+    }
+  ]
+}
