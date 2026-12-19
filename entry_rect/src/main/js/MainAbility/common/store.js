@@ -18,6 +18,16 @@ function normMode(v) {
     return (v === 'gk') ? 'gk' : 'zk';
 }
 
+/**
+ * Lite Wearable 的 storage.get 回调参数就是 key 对应的值本身，
+ * 不是 { data: value }。这里两种都兼容，避免真机读回 undefined。
+ */
+function readValue(d) {
+    if (d === null || d === undefined) { return undefined; }
+    if (typeof d === 'object' && d.data !== undefined) { return d.data; }
+    return d;
+}
+
 /** 只在启动时读一次；重复调用不会重复读 */
 export function loadCfg(done) {
     if (loaded) {
@@ -35,7 +45,7 @@ export function loadCfg(done) {
     try {
         storage.get({
             key: 'perRound',
-            success: function (d) { cfg.perRound = toInt(d && d.data, 10); fin(); },
+            success: function (d) { cfg.perRound = toInt(readValue(d), 10); fin(); },
             fail: function () { fin(); }
         });
     } catch (e1) { fin(); }
@@ -43,7 +53,7 @@ export function loadCfg(done) {
     try {
         storage.get({
             key: 'explain',
-            success: function (d) { cfg.explain = toInt(d && d.data, 1); fin(); },
+            success: function (d) { cfg.explain = toInt(readValue(d), 1); fin(); },
             fail: function () { fin(); }
         });
     } catch (e2) { fin(); }
@@ -51,7 +61,7 @@ export function loadCfg(done) {
     try {
         storage.get({
             key: 'difficulty',
-            success: function (d) { cfg.difficulty = normMode(d && d.data); fin(); },
+            success: function (d) { cfg.difficulty = normMode(readValue(d)); fin(); },
             fail: function () { fin(); }
         });
     } catch (e3) { fin(); }
