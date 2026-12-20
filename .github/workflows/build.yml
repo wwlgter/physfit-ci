@@ -44,6 +44,28 @@ jobs:
       - name: Split dual-module app into single-HAP apps
         run: python3 tools/split_app.py build/outputs/default/*.app split
 
+      - name: Collapse pack.info to the single module of each split app
+        run: |
+          for name in rect circle; do
+            if [ -f "split/${name}.app" ]; then
+              python3 tools/fix_pack_info.py \
+                "split/${name}.app" "split/${name}.packinfo.app" "entry_${name}"
+              mv "split/${name}.packinfo.app" "split/${name}.app"
+            fi
+          done
+          python3 - <<'PY'
+          import glob, io, json, zipfile
+          for p in sorted(glob.glob('split/*.app')):
+              z = zipfile.ZipFile(p)
+              hap_name = [n for n in z.namelist() if n.endswith('.hap')][0]
+              h = zipfile.ZipFile(io.BytesIO(z.read(hap_name)))
+              info = json.loads(h.read('pack.info'))
+              mods = [m['distro']['moduleName'] for m in info['summary']['modules']]
+              pkgs = [x['name'] for x in info.get('packages', [])]
+              print(p, 'modules=', mods, 'packages=', pkgs)
+              assert len(mods) == 1 and len(pkgs) == 1, (p, mods, pkgs)
+          PY
+
       - name: Sign (needs certs/app.p7b)
         run: |
           mkdir -p dist

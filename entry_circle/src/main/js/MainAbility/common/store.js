@@ -7,6 +7,8 @@ import storage from '@system.storage';
 
 var cfg = { perRound: 10, explain: 1, difficulty: 'zk' };
 var loaded = false;
+var loadStarted = false;
+var waiters = [];
 
 function toInt(v, d) {
     var n = parseInt(v, 10);
@@ -34,12 +36,21 @@ export function loadCfg(done) {
         if (done) { done(); }
         return;
     }
-    loaded = true;
+    if (done) { waiters.push(done); }
+    if (loadStarted) { return; }
+    loadStarted = true;
 
     var pend = 3;
     function fin() {
         pend--;
-        if (pend <= 0 && done) { done(); }
+        if (pend <= 0) {
+            loaded = true;
+            var arr = waiters;
+            waiters = [];
+            for (var i = 0; i < arr.length; i++) {
+                try { arr[i](); } catch (e) {}
+            }
+        }
     }
 
     try {

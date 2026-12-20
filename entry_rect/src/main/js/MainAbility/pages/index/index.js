@@ -104,6 +104,9 @@ export default {
         this._crownAcc = 0;
         this._ans = -1;
         this._picked = -1;
+        this._gen = 0;
+        this._cfgReady = false;
+        this.qsMode = null;
 
         this.tip = '题库载入中…';
         this.bankText = '题库共 ' + bankTotal() + ' 题 · 全部离线';
@@ -197,14 +200,21 @@ export default {
     /* ---------- 预取一局 ---------- */
     preload: function () {
         var self = this;
+        var gen = this._gen = this._gen + 1;
         loadCfg(function () {
+            if (gen !== self._gen) { return; }
+            self._cfgReady = true;
             self.refreshCfg();
+            var mode = getCfg().difficulty;
             drawQuestions(function (err, qs) {
+                if (gen !== self._gen) { return; }
                 if (!err && qs && qs.length) {
                     self.qs = qs;
-                    self.tip = '题库 ' + bankTotal(getCfg().difficulty) + ' 题 · 随机出题';
+                    self.qsMode = mode;
+                    self.tip = '题库 ' + bankTotal(mode) + ' 题 · 随机出题';
                 } else {
                     self.qs = null;
+                    self.qsMode = null;
                     self.tip = '题库读取失败，点开始重试';
                 }
             });
@@ -215,22 +225,33 @@ export default {
     tapStart: function () {
         vibrate('soft');
 
-        /* 预取的题数必须等于当前设置的题数，否则重新抽（改过设置后旧的一批要作废） */
-        var need = getCfg().perRound;
-        if (this.qs && this.qs.length && this.qs.length === need) {
+        if (!this._cfgReady) {
+            this.tip = '设置载入中…';
+            return;
+        }
+
+        var cfg = getCfg();
+        /* 预取的题数与考试类型必须等于当前设置，否则重新抽（改过设置后旧的一批作废） */
+        var need = cfg.perRound;
+        var mode = cfg.difficulty;
+        if (this.qs && this.qs.length && this.qs.length === need && this.qsMode === mode) {
             this.beginRound();
             return;
         }
         this.qs = null;
+        this.qsMode = null;
         var self = this;
+        var gen = this._gen = this._gen + 1;
         this.tip = '正在准备题目…';
         drawQuestions(function (err, qs) {
+            if (gen !== self._gen) { return; }
             if (err || !qs || !qs.length) {
                 self.qs = null;
                 self.tip = '题库读取失败，再点一次';
                 return;
             }
             self.qs = qs;
+            self.qsMode = mode;
             self.beginRound();
         });
     },
@@ -340,6 +361,7 @@ export default {
     tapQuit: function () {
         vibrate('soft');
         this.qs = null;
+        this.qsMode = null;
         this.vQuiz = false;
         this.vHome = true;
         this.preload();
@@ -381,19 +403,26 @@ export default {
         this.vQuiz = false;
         this.vDone = true;
         this.vRev = false;
+        /* 本局已结束：作废这一批题，回首页后必须按当前设置重抽，避免下一局重复同一套题 */
+        this.qs = null;
+        this.qsMode = null;
     },
 
     tapAgain: function () {
         vibrate('soft');
         var self = this;
+        var gen = this._gen = this._gen + 1;
+        var mode = getCfg().difficulty;
         this.vDone = false;
         drawQuestions(function (err, qs) {
+            if (gen !== self._gen) { return; }
             if (err || !qs || !qs.length) {
                 self.vHome = true;
                 self.tip = '题库读取失败';
                 return;
             }
             self.qs = qs;
+            self.qsMode = mode;
             self.beginRound();
         });
     },
@@ -459,6 +488,8 @@ export default {
         this.refreshCfg();
         /* 旧的那批题按老题数抽的，直接作废，回首页会按新题数重抽 */
         this.qs = null;
+        this.qsMode = null;
+        this._gen = this._gen + 1;
         this.tip = '已设为每局 ' + n + ' 题';
     },
 
@@ -472,6 +503,8 @@ export default {
         vibrate('soft');
         this.refreshCfg();
         this.qs = null;
+        this.qsMode = null;
+        this._gen = this._gen + 1;
         this.tip = (mode === 'gk') ? '已切换为高考 · 2000 题' : '已切换为中考 · 1500 题';
     },
 

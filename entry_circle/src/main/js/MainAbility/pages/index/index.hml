@@ -166,7 +166,7 @@
       <text class="infoT2">答完即出解析 · 错题可回顾</text>
       <text class="author">作者：wwlgter</text>
 
-      <div class="btn2" onclick="tapHome">
+      <div class="btn2 setReturn" onclick="tapHome">
         <text class="btn2T">返回</text>
       </div>
     </div>

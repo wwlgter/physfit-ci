@@ -3,11 +3,17 @@
     "bundleName": "com.physpk.watch",
     "vendor": "physpk",
     "version": {
-      "code": 1000000,
-      "name": "1.0.0"
+      "code": 1000001,
+      "name": "1.0.1"
     }
   },
-  "deviceConfig": {},
+  "deviceConfig": {
+    "default": {
+      "window": {
+        "designWidth": 466
+      }
+    }
+  },
   "module": {
     "deviceType": [
       "liteWearable"
