@@ -118,8 +118,10 @@ for mod in ('entry_rect', 'entry_circle'):
             errors.append(f'[{mod}] screenWindow "{win}" 含空格，应为无空格写法')
     info.append(f'[{mod}] distroFilter: shape={df.get("screenShape",{}).get("value")} window={df.get("screenWindow",{}).get("value")}')
 
-    # 8. designWidth（若配置了才检查）
-    dw = cfg.get('deviceConfig', {}).get('default', {}).get('window', {}).get('designWidth')
+    # 8. designWidth（若配置了才检查；Lite Wearable 的有效位置是 module.js[].window）
+    dw = (cfg.get('module', {}).get('js') or [{}])[0].get('window', {}).get('designWidth')
+    if dw is None:
+        dw = cfg.get('deviceConfig', {}).get('default', {}).get('window', {}).get('designWidth')
     shape = df.get('screenShape', {}).get('value', [''])[0]
     expect = 466 if shape == 'circle' else 408
     if dw is not None and dw != expect:

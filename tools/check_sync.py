@@ -126,6 +126,7 @@ ALLOW_DIFF_PATHS = {
     'module.distro.moduleName',
     'module.distroFilter',   # 含其所有子字段：screenShape / screenWindow 按机型不同
     'deviceConfig.default.window.designWidth',
+    'module.js[0].window.designWidth',   # Lite Wearable 的 designWidth 正确位置（js[].window）
 }
 
 
