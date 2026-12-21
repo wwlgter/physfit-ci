@@ -35,36 +35,22 @@ jobs:
       - name: Install dependencies
         run: ohpm install --all
 
-      - name: Build unsigned App (contains rect + circle HAPs)
+      - name: Validate project
+        run: |
+          python3 tools/check_sync.py .
+          python3 tools/verify_project.py .
+
+      - name: Build unsigned App (single module, all Lite Wearable)
         run: hvigorw assembleApp --mode project -p product=default -p buildMode=debug --no-daemon --accept-license
 
       - name: Sanitize packed config.json (Lite schema)
         run: python3 scripts/clean_config_in_app.py build/outputs/default/*.app
 
-      - name: Split dual-module app into single-HAP apps
-        run: python3 tools/split_app.py build/outputs/default/*.app split
-
-      - name: Collapse pack.info to the single module of each split app
+      - name: Fix pack.info (single module)
         run: |
-          for name in rect circle; do
-            if [ -f "split/${name}.app" ]; then
-              python3 tools/fix_pack_info.py \
-                "split/${name}.app" "split/${name}.packinfo.app" "entry_${name}"
-              mv "split/${name}.packinfo.app" "split/${name}.app"
-            fi
-          done
-          python3 - <<'PY'
-          import glob, io, json, zipfile
-          for p in sorted(glob.glob('split/*.app')):
-              z = zipfile.ZipFile(p)
-              hap_name = [n for n in z.namelist() if n.endswith('.hap')][0]
-              h = zipfile.ZipFile(io.BytesIO(z.read(hap_name)))
-              info = json.loads(h.read('pack.info'))
-              mods = [m['distro']['moduleName'] for m in info['summary']['modules']]
-              pkgs = [x['name'] for x in info.get('packages', [])]
-              print(p, 'modules=', mods, 'packages=', pkgs)
-              assert len(mods) == 1 and len(pkgs) == 1, (p, mods, pkgs)
-          PY
+          mkdir -p fixed
+          python3 tools/fix_pack_info.py build/outputs/default/*.app fixed/physfit_unsigned.app entry
+          python3 tools/check_app_meta.py fixed/physfit_unsigned.app
 
       - name: Sign (needs certs/app.p7b)
         run: |
@@ -73,23 +59,23 @@ jobs:
             cp -r tools/sign /tmp/sign && cd /tmp/sign
             npm install --no-audit --no-fund
             cd -
-            for app in split/*.app; do
+            for app in fixed/*.app; do
               base=$(basename "$app" .app)
+              base=${base%_unsigned}
               echo "Signing $base"
               FORCE_P7B_BUNDLE=1 node /tmp/sign/sign-app-to-hap.js "$app" certs/app.p7b "dist/${base}.hap"
             done
           else
             echo "未放调试证书 → 只交付未签名 .app（用腕连手表助手等自动签名工具安装）"
-            cp split/*.app dist/ 2>/dev/null || true
+            cp fixed/*.app dist/ 2>/dev/null || true
           fi
           ls -la dist/
 
-      # 未签名的单模块包：别人的表 UDID 不在我们的调试证书里，
-      # 用「腕连手表助手 / 小白调试助手 / HOKIT」这类自动签名工具对自己签一遍即可安装
-      - name: Collect unsigned packages (for third-party auto-sign tools)
+      # 未签名的单包：一个包同时适配圆屏和方屏（全部 Lite Wearable 机型）
+      - name: Collect unsigned packages
         run: |
           mkdir -p dist/unsigned
-          cp split/*.app dist/unsigned/ 2>/dev/null || true
+          cp fixed/*.app dist/unsigned/ 2>/dev/null || true
           ls -la dist/unsigned/
 
       - uses: actions/upload-artifact@v4

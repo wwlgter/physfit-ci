@@ -27,10 +27,15 @@ def fix(hap_bytes, module_name):
         if i.filename == "config.json":
             cfg = json.loads(zin.read(i.filename).decode("utf-8").lstrip("\ufeff"))
             break
-    # 签名脚本会把 config 的 version.code 强制置 0，pack.info 必须跟它一致，
-    # 否则两份版本号对不上，installer 判「配置文件格式错误」。
+    # 先跟 config.json 自身保持一致；如果之后走签名脚本，签名脚本会把
+    # config.json 与 pack.info 的 version.code 一起置 0。
     code = 0
-    bundle = cfg["app"]["bundleName"] if cfg else None
+    version_name = None
+    bundle = None
+    if cfg:
+        code = cfg.get("app", {}).get("version", {}).get("code", 0)
+        version_name = cfg.get("app", {}).get("version", {}).get("name")
+        bundle = cfg.get("app", {}).get("bundleName")
 
     out = io.BytesIO()
     changed = False
@@ -51,6 +56,8 @@ def fix(hap_bytes, module_name):
                                     if p.get("name") == f"{module_name}-default"] or pkgs[:1]
 
                 info["summary"]["app"]["version"]["code"] = code
+                if version_name is not None:
+                    info["summary"]["app"]["version"]["name"] = version_name
                 if bundle:
                     info["summary"]["app"]["bundleName"] = bundle
                 data = json.dumps(info, ensure_ascii=False, indent="\t").encode("utf-8")

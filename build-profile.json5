@@ -28,20 +28,8 @@
   },
   "modules": [
     {
-      "name": "entry_rect",
-      "srcPath": "./entry_rect",
-      "targets": [
-        {
-          "name": "default",
-          "applyToProducts": [
-            "default"
-          ]
-        }
-      ]
-    },
-    {
-      "name": "entry_circle",
-      "srcPath": "./entry_circle",
+      "name": "entry",
+      "srcPath": "./entry",
       "targets": [
         {
           "name": "default",

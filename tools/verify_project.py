@@ -12,7 +12,12 @@ errors = []
 warnings = []
 info = []
 
-for mod in ('entry_rect', 'entry_circle'):
+EXPECT_WINDOWS = [
+    '280*456', '336*480', '408*480', '410*502',
+    '390*390', '396*396', '454*454', '466*466',
+]
+
+for mod in ('entry',):
     base = f'{PROJ}/{mod}/src/main'
     jsroot = f'{base}/js/MainAbility'
     media = f'{base}/resources/base/media'
@@ -111,35 +116,43 @@ for mod in ('entry_rect', 'entry_circle'):
                 errors.append(f'[{mod}] 路由 {p} 无对应 .hml 文件')
     info.append(f'[{mod}] 路由与磁盘文件一致')
 
-    # 7. distroFilter 分辨率写法
+    # 7. distroFilter 分辨率写法（单包同时适配圆屏+方屏）
     df = cfg['module'].get('distroFilter', {})
     for win in df.get('screenWindow', {}).get('value', []):
         if ' ' in win:
             errors.append(f'[{mod}] screenWindow "{win}" 含空格，应为无空格写法')
-    info.append(f'[{mod}] distroFilter: shape={df.get("screenShape",{}).get("value")} window={df.get("screenWindow",{}).get("value")}')
+    shapes = df.get('screenShape', {}).get('value', [])
+    if 'rect' not in shapes or 'circle' not in shapes:
+        errors.append(f'[{mod}] screenShape 应同时含 rect/circle，实际 {shapes}')
+    wins = df.get('screenWindow', {}).get('value', [])
+    missing_wins = [w for w in EXPECT_WINDOWS if w not in wins]
+    if missing_wins:
+        errors.append(f'[{mod}] screenWindow 缺少: {missing_wins}')
+    info.append(f'[{mod}] distroFilter: shape={shapes} window={wins}')
 
-    # 8. designWidth（若配置了才检查；Lite Wearable 的有效位置是 module.js[].window）
+    # 8. designWidth（单包圆方共用基准 454；Lite Wearable 的有效位置是 module.js[].window）
     dw = (cfg.get('module', {}).get('js') or [{}])[0].get('window', {}).get('designWidth')
     if dw is None:
         dw = cfg.get('deviceConfig', {}).get('default', {}).get('window', {}).get('designWidth')
-    shape = df.get('screenShape', {}).get('value', [''])[0]
-    expect = 466 if shape == 'circle' else 408
-    if dw is not None and dw != expect:
-        errors.append(f'[{mod}] designWidth {dw} 与形状 {shape} 不匹配（应为 {expect}）')
-    elif dw is None:
-        info.append(f'[{mod}] designWidth 未显式配置')
+    expect = 454
+    if dw is None:
+        info.append(f'[{mod}] 未设置 designWidth（沿用默认 px，跳过 {expect} 的对比）')
+    elif dw != expect:
+        errors.append(f'[{mod}] designWidth {dw} 与单包基准不匹配（应为 {expect}）')
+    else:
+        info.append(f'[{mod}] designWidth={dw}（单包圆方共用基准）')
 
 # 9. 两 Module bundleName 一致
 bns = set()
-for mod in ('entry_rect', 'entry_circle'):
+for mod in ('entry',):
     bns.add(json.load(open(f'{PROJ}/{mod}/src/main/config.json', encoding='utf-8'))['app']['bundleName'])
 if len(bns) > 1:
-    errors.append(f'两个 Module 的 bundleName 不一致: {bns}')
+    errors.append(f'bundleName 不一致: {bns}')
 else:
-    info.append(f'两个 Module bundleName 一致: {bns.pop()}')
+    info.append(f'bundleName: {bns.pop()}')
 
 # 10. 体积
-for mod in ('entry_rect', 'entry_circle'):
+for mod in ('entry',):
     m = sum(os.path.getsize(f'{PROJ}/{mod}/src/main/resources/base/media/' + f)
             for f in os.listdir(f'{PROJ}/{mod}/src/main/resources/base/media'))
     r = sum(os.path.getsize(os.path.join(dp, f))

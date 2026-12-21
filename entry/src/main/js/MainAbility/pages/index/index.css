@@ -1,0 +1,541 @@
+.page {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: #1a0a12;
+}
+
+.view {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 单包多机型：竖直尺寸用 px（随 designWidth=454 缩放），横向用 %（相对父宽）。
+   内容一律水平居中，圆屏下文字/按钮落在内切圆安全区内。 */
+
+/* ---------- 首页 ---------- */
+.hero {
+  width: 100%;
+  margin-top: 20px;
+  padding: 12px 0;
+  background-color: #2e1020;
+  border-radius: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.t1 {
+  font-size: 30px;
+  color: #ffeaf2;
+}
+
+.accent {
+  width: 40px;
+  height: 6px;
+  background-color: #ff5c9a;
+  border-radius: 3px;
+  margin-top: 8px;
+}
+
+.t2 {
+  font-size: 12px;
+  color: #d49ab4;
+  margin-top: 8px;
+}
+
+.homeBody {
+  width: 100%;
+  flex-grow: 1;
+  margin-bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.btn {
+  width: 56%;
+  padding: 8px 0;
+  background-color: #ff5c9a;
+  border-radius: 23px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.btnT {
+  font-size: 19px;
+  color: #ffffff;
+}
+
+.btn2 {
+  width: 56%;
+  padding: 6px 0;
+  background-color: #3a1728;
+  border-radius: 19px;
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.btn2T {
+  font-size: 13px;
+  color: #e8b8cc;
+}
+
+.setReturn {
+  width: 42%;
+  height: 34px;
+  margin-top: 10px;
+}
+
+.btn3 {
+  width: 44%;
+  padding: 5px 0;
+  border-radius: 16px;
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.btn3T {
+  font-size: 13px;
+  color: #b8869e;
+}
+
+.tip {
+  width: 62%;
+  font-size: 11px;
+  color: #a87490;
+  text-align: center;
+  margin-top: 12px;
+}
+
+/* ---------- 答题 ---------- */
+.topRow {
+  width: 46%;
+  height: 22px;
+  margin-top: 56px;
+  margin-left: 25%;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tleft {
+  width: 64%;
+  height: 24px;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  margin-left: 4%;
+}
+
+.prog {
+  font-size: 13px;
+  color: #e0a8c0;
+}
+
+.tag {
+  width: 50px;
+  padding: 2px 0;
+  background-color: #5a1e3a;
+  border-radius: 10px;
+  margin-left: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.tagT {
+  font-size: 10px;
+  color: #ffc1d9;
+}
+
+.quit {
+  width: 26%;
+  padding: 3px 0;
+  background-color: #3a1728;
+  border-radius: 12px;
+  margin-right: 2%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.quitT {
+  font-size: 12px;
+  color: #e8b8cc;
+}
+
+.pbarWrap {
+  width: 100%;
+  height: 10px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.pbar {
+  width: 70%;
+  height: 6px;
+  background-color: #3a1728;
+  border-radius: 3px;
+  margin-left: 15%;
+}
+
+.pfill {
+  height: 6px;
+  background-color: #ff5c9a;
+  border-radius: 3px;
+}
+
+.qArea {
+  width: 54%;
+  margin-left: 23%;
+  padding-bottom: 8px;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.material {
+  width: 100%;
+  font-size: 11px;
+  color: #d49ab4;
+  margin-bottom: 6px;
+}
+
+.stem {
+  width: 100%;
+  font-size: 13px;
+  color: #ffeaf2;
+}
+
+.fb {
+  width: 100%;
+  font-size: 13px;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.expT {
+  width: 100%;
+  font-size: 11px;
+  color: #f0c6d8;
+}
+
+.optArea {
+  width: 100%;
+  flex-grow: 1;
+  flex-shrink: 0;
+  padding: 2px 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.opt {
+  width: 62%;
+  padding: 6px 0;
+  background-color: #3a1728;
+  border-radius: 14px;
+  margin-bottom: 5px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.optT {
+  margin-left: 8px;
+  font-size: 11px;
+  color: #ffeaf2;
+}
+
+.ft {
+  width: 100%;
+  margin-bottom: 40px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.next {
+  width: 44%;
+  padding: 5px 0;
+  background-color: #ff5c9a;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.nextT {
+  font-size: 15px;
+  color: #ffffff;
+}
+
+.hint {
+  font-size: 10px;
+  color: #a87490;
+}
+
+/* ---------- 结算 ---------- */
+.hero2 {
+  width: 100%;
+  margin-top: 20px;
+  padding: 10px 0;
+  background-color: #2e1020;
+  border-radius: 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.label {
+  font-size: 12px;
+  color: #d49ab4;
+}
+
+.big {
+  font-size: 34px;
+  color: #ffeaf2;
+  margin-top: 2px;
+}
+
+.accWrap {
+  width: 50%;
+  height: 8px;
+  background-color: #4a1c32;
+  border-radius: 4px;
+  margin-top: 8px;
+}
+
+.accFill {
+  height: 8px;
+  background-color: #ff5c9a;
+  border-radius: 4px;
+}
+
+.sub {
+  font-size: 13px;
+  color: #e0a8c0;
+  margin-top: 8px;
+}
+
+.grade {
+  font-size: 14px;
+  color: #ffc1d9;
+  margin-top: 4px;
+}
+
+.pkRow {
+  width: 84%;
+  height: 22px;
+  display: flex;
+  flex-direction: row;
+  justify-content: center;
+  align-items: center;
+  margin-top: 4px;
+}
+
+.pk {
+  font-size: 13px;
+  color: #ffd9e8;
+}
+
+.pkBadge {
+  font-size: 12px;
+  margin-left: 8px;
+}
+
+.doneBody {
+  width: 100%;
+  flex-grow: 1;
+  margin-bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+/* ---------- 错题回顾 ---------- */
+.revArea {
+  width: 54%;
+  margin-left: 23%;
+  padding-bottom: 8px;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.rStem {
+  width: 100%;
+  font-size: 13px;
+  color: #ffeaf2;
+}
+
+.rAns {
+  width: 100%;
+  font-size: 12px;
+  color: #ff9eb0;
+  margin-top: 8px;
+}
+
+.rExp {
+  width: 100%;
+  font-size: 11px;
+  color: #e8b8cc;
+  margin-top: 6px;
+}
+
+.revFt {
+  width: 58%;
+  margin-left: 21%;
+  margin-bottom: 40px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pager {
+  width: 42%;
+  padding: 4px 0;
+  background-color: #3a1728;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.pagerT {
+  font-size: 13px;
+  color: #e8b8cc;
+}
+
+/* ---------- 设置 ---------- */
+.setHd {
+  width: 100%;
+  height: 48px;
+  margin-top: 20px;
+  flex-shrink: 0;
+  background-color: #2e1020;
+  border-radius: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.setHdT {
+  font-size: 19px;
+  color: #ffeaf2;
+}
+
+.setBody {
+  width: 100%;
+  flex-grow: 1;
+  margin-bottom: 40px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.lb {
+  width: 68%;
+  font-size: 12px;
+  color: #d49ab4;
+  margin-top: 10px;
+  margin-bottom: 4px;
+}
+
+.chips {
+  width: 68%;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+}
+
+.chip {
+  width: 28%;
+  padding: 5px 0;
+  background-color: #3a1728;
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.chipT {
+  font-size: 14px;
+  color: #e8b8cc;
+}
+.chipHalf {
+  width: 44%;
+}
+
+.lb2 {
+  margin-top: 12px;
+}
+
+.infoT {
+  width: 68%;
+  font-size: 11px;
+  color: #c08ca4;
+  text-align: center;
+  margin-top: 10px;
+}
+
+.infoT2 {
+  width: 68%;
+  font-size: 10px;
+  color: #a87490;
+  text-align: center;
+  margin-top: 3px;
+}
+
+.author {
+  width: 68%;
+  font-size: 10px;
+  color: #ff5c9a;
+  text-align: center;
+  margin-top: 6px;
+}
+
+/* 表冠：1x1 隐藏 slider */
+.crown {
+  width: 1px;
+  height: 1px;
+}

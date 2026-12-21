@@ -1,176 +1,121 @@
+#!/usr/bin/env python3
+"""单 Module 单包工程结构检查。
+
+用法: python3 tools/check_sync.py <工程根目录>
+
+规则（腕连单包多机型方案）：
+  - 只有一个 Module：entry（entry_rect / entry_circle 旧目录必须已删除）
+  - config.json 的 moduleName = entry，screenShape 同时含 rect/circle，
+    screenWindow 覆盖全部目标 Lite Wearable 分辨率
+  - build-profile.json5 只声明 entry，compatibleSdkVersion = 4.0.0(10)
+  - 版本号三处一致：config.json / AppScope/app.json5 / oh-package.json5
+  - 页面 JS/HML/CSS 与 common 源码文件齐全
 """
-圆表 / 方表双 Module 同步性守卫。
-
-背景：本工程两个 Module 共用同一套玩法逻辑，**只允许 CSS 因屏幕尺寸不同而不同**。
-开发中曾出现过「改了 entry_rect 的 common/bank.js，忘了同步 entry_circle」
-导致圆表配图全部加载失败的缺陷，因此把「必须一致」写成可自动检查的规则。
-
-规则：
-  [错误] .js / .hml 文件必须字节级完全一致（玩法与结构不允许分叉）
-  [错误] 两个 Module 的文件清单必须一致（不能一边多一个文件）
-  [错误] media / rawfile 资源集合与内容必须一致
-  [错误] config.json 除 module.name / distro.moduleName / distroFilter /
-         deviceConfig.default.window.designWidth 外的字段必须一致
-  [警告] .css 允许不同，但选择器集合差异过大会提示人工复核
-  [警告] .css 中若出现只在单边存在的选择器，逐条列出供人工确认
-
-用法：
-  python3 tools/check_sync.py            # 检查 /workspace/GeoPKFit
-  python3 tools/check_sync.py <工程根目录>
-"""
-import hashlib
 import json
 import os
-import re
 import sys
 
-PROJ = sys.argv[1] if len(sys.argv) > 1 else '/workspace/GeoPKFit'
-RECT = os.path.join(PROJ, 'entry_rect')
-CIRCLE = os.path.join(PROJ, 'entry_circle')
-
+PROJ = sys.argv[1] if len(sys.argv) > 1 else "."
+EXPECT_WINDOWS = [
+    "280*456", "336*480", "408*480", "410*502",
+    "390*390", "396*396", "454*454", "466*466",
+]
+EXPECT_VERSION = ("1.3.1", 1000301)
 errors = []
-warnings = []
 info = []
 
+entry = os.path.join(PROJ, "entry")
+for stale in ("entry_rect", "entry_circle"):
+    if os.path.exists(os.path.join(PROJ, stale)):
+        errors.append(f"旧 Module 目录仍然存在: {stale}")
+if not os.path.isdir(entry):
+    errors.append("缺少 entry Module 目录")
+else:
+    info.append("只有一个 entry Module（旧的双 Module 目录已删除）")
 
-def rel_files(root):
-    out = {}
-    for dirpath, _dirs, files in os.walk(root):
-        for fn in files:
-            full = os.path.join(dirpath, fn)
-            out[os.path.relpath(full, root)] = full
-    return out
+cfg_path = os.path.join(entry, "src/main/config.json")
+if not os.path.exists(cfg_path):
+    errors.append("缺少 entry/src/main/config.json")
+else:
+    cfg = json.load(open(cfg_path, encoding="utf-8"))
+    mod = cfg.get("module", {})
+    mn = (mod.get("distro") or {}).get("moduleName")
+    if mn != "entry":
+        errors.append(f"module.distro.moduleName 应为 entry，实际 {mn}")
+    df = mod.get("distroFilter") or {}
+    shapes = ((df.get("screenShape") or {}).get("value") or [])
+    if "rect" not in shapes or "circle" not in shapes:
+        errors.append(f"screenShape 应同时含 rect/circle，实际 {shapes}")
+    wins = ((df.get("screenWindow") or {}).get("value") or [])
+    missing = [w for w in EXPECT_WINDOWS if w not in wins]
+    if missing:
+        errors.append(f"screenWindow 缺少: {missing}")
+    if " " in "".join(wins):
+        errors.append(f"screenWindow 含空格: {wins}")
+    ver = (cfg.get("app") or {}).get("version") or {}
+    if (ver.get("name"), ver.get("code")) != EXPECT_VERSION:
+        errors.append(f"config.json 版本应为 {EXPECT_VERSION}，实际 {ver}")
+    info.append(f"config: moduleName={mn}, version={ver.get('name')}/{ver.get('code')}, "
+                f"shapes={shapes}, windows={wins}")
 
+jsroot = os.path.join(entry, "src/main/js/MainAbility")
+need = [
+    "pages/index/index.hml",
+    "pages/index/index.js",
+    "pages/index/index.css",
+    "common/store.js",
+    "common/bank.js",
+    "common/file.js",
+    "common/session.js",
+    "common/util.js",
+]
+for rel in need:
+    if not os.path.exists(os.path.join(jsroot, rel)):
+        errors.append(f"缺少源码文件: {rel}")
+if os.path.isdir(jsroot):
+    count = sum(1 for dp, _dn, fs in os.walk(jsroot)
+                for f in fs if f.endswith((".js", ".hml", ".css")))
+    info.append(f"源码文件 {count} 个（JS/HML/CSS）")
 
-def read(path):
-    with open(path, encoding='utf-8', errors='ignore') as f:
-        return f.read()
+bp_path = os.path.join(PROJ, "build-profile.json5")
+if os.path.exists(bp_path):
+    bp = json.load(open(bp_path, encoding="utf-8"))
+    mods = [m.get("name") for m in bp.get("modules", [])]
+    if mods != ["entry"]:
+        errors.append(f"build-profile.json5 modules 应只有 entry，实际 {mods}")
+    compat = bp.get("app", {}).get("products", [{}])[0].get("compatibleSdkVersion")
+    if compat != "4.0.0(10)":
+        errors.append(f"compatibleSdkVersion 应为 4.0.0(10)，实际 {compat}")
+    info.append(f"build-profile: modules={mods}, compatibleSdkVersion={compat}")
+else:
+    errors.append("缺少 build-profile.json5")
 
-
-def sha(path):
-    h = hashlib.sha256()
-    with open(path, 'rb') as f:
-        for chunk in iter(lambda: f.read(1 << 16), b''):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-# ---------------------------------------------------------------- 1. 源码
-js_rect = rel_files(os.path.join(RECT, 'src/main/js/MainAbility'))
-js_circle = rel_files(os.path.join(CIRCLE, 'src/main/js/MainAbility'))
-
-only_rect = sorted(set(js_rect) - set(js_circle))
-only_circle = sorted(set(js_circle) - set(js_rect))
-for r in only_rect:
-    errors.append(f'entry_circle 缺少源码文件: {r}')
-for r in only_circle:
-    errors.append(f'entry_rect 缺少源码文件: {r}')
-
-css_pairs = []
-for rel in sorted(set(js_rect) & set(js_circle)):
-    ext = os.path.splitext(rel)[1]
-    if ext in ('.js', '.hml'):
-        if sha(js_rect[rel]) != sha(js_circle[rel]):
-            errors.append(f'{rel} 两个 Module 内容不一致（玩法/结构文件不允许分叉）')
-    elif ext == '.css':
-        css_pairs.append(rel)
-
-info.append(f'源码文件 {len(js_rect)} 个（.js/.hml 必须一致，.css 允许按屏幕适配）')
-
-# ---------------------------------------------------------------- 2. CSS
-SEL_RE = re.compile(r'([.#]?[A-Za-z][\w-]*(?:\s*[,>+~]\s*[.#]?[A-Za-z][\w-]*)*)\s*\{')
-
-
-def selectors(text):
-    text = re.sub(r'/\*.*?\*/', '', text, flags=re.S)
-    return set(s.strip() for s in SEL_RE.findall(text))
-
-
-for rel in css_pairs:
-    a = read(js_rect[rel])
-    b = read(js_circle[rel])
-    if a == b:
-        info.append(f'{rel} 两个 Module 内容相同（无尺寸差异）')
+# 版本三处一致
+for rel in ("AppScope/app.json5", "oh-package.json5", "entry/oh-package.json5"):
+    p = os.path.join(PROJ, rel)
+    if not os.path.exists(p):
+        errors.append(f"缺少 {rel}")
         continue
-    sa, sb = selectors(a), selectors(b)
-    diff_lines = sum(1 for x in a.splitlines() if x not in b.splitlines())
-    info.append(f'{rel} 按屏幕适配差异 {diff_lines} 行')
-    only_a = sorted(sa - sb)
-    only_b = sorted(sb - sa)
-    for s in only_a:
-        warnings.append(f'{rel} 选择器仅存在于 entry_rect: {s}')
-    for s in only_b:
-        warnings.append(f'{rel} 选择器仅存在于 entry_circle: {s}')
-
-# ---------------------------------------------------------------- 3. 资源
-for sub, label in (
-    ('src/main/resources/base/media', 'media 图片'),
-    ('src/main/resources/rawfile', 'rawfile 题库'),
-):
-    ra = rel_files(os.path.join(RECT, sub))
-    rb = rel_files(os.path.join(CIRCLE, sub))
-    miss_b = sorted(set(ra) - set(rb))
-    miss_a = sorted(set(rb) - set(ra))
-    for r in miss_b:
-        errors.append(f'entry_circle 的 {label} 缺少: {r}')
-    for r in miss_a:
-        errors.append(f'entry_rect 的 {label} 缺少: {r}')
-    bad = [r for r in sorted(set(ra) & set(rb)) if sha(ra[r]) != sha(rb[r])]
-    for r in bad:
-        errors.append(f'{label} 内容不一致: {r}')
-    info.append(f'{label} {len(ra)} 个文件，两边集合与内容一致')
-
-# ---------------------------------------------------------------- 4. config.json
-ALLOW_DIFF_PATHS = {
-    'module.name',
-    'module.distro.moduleName',
-    'module.distroFilter',   # 含其所有子字段：screenShape / screenWindow 按机型不同
-    'deviceConfig.default.window.designWidth',
-    'module.js[0].window.designWidth',   # Lite Wearable 的 designWidth 正确位置（js[].window）
-}
-
-
-def allowed(key):
-    """字段本身或其任意父级在豁免名单内即放行。"""
-    return any(key == p or key.startswith(p + '.') or key.startswith(p + '[')
-               for p in ALLOW_DIFF_PATHS)
-
-
-def flatten(obj, prefix=''):
-    out = {}
-    if isinstance(obj, dict):
-        for k, v in obj.items():
-            out.update(flatten(v, f'{prefix}.{k}' if prefix else k))
-    elif isinstance(obj, list):
-        for i, v in enumerate(obj):
-            out.update(flatten(v, f'{prefix}[{i}]'))
+    try:
+        d = json.load(open(p, encoding="utf-8"))
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"{rel} 解析失败: {e}")
+        continue
+    if rel == "AppScope/app.json5":
+        a = d.get("app", {})
+        if (a.get("versionName"), a.get("versionCode")) != EXPECT_VERSION:
+            errors.append(f"{rel} 版本应为 {EXPECT_VERSION}，实际 {a.get('versionName')}/{a.get('versionCode')}")
     else:
-        out[prefix] = obj
-    return out
+        if d.get("version") != EXPECT_VERSION[0]:
+            errors.append(f"{rel} version 应为 {EXPECT_VERSION[0]}，实际 {d.get('version')}")
 
-
-cfg_a = flatten(json.loads(read(os.path.join(RECT, 'src/main/config.json'))))
-cfg_b = flatten(json.loads(read(os.path.join(CIRCLE, 'src/main/config.json'))))
-
-for key in sorted(set(cfg_a) | set(cfg_b)):
-    if allowed(key):
-        continue
-    va, vb = cfg_a.get(key, '<缺失>'), cfg_b.get(key, '<缺失>')
-    if va != vb:
-        errors.append(f'config.json 字段不一致: {key}  rect={va!r}  circle={vb!r}')
-
-for key in sorted(ALLOW_DIFF_PATHS):
-    info.append(f'config.json 允许差异字段 {key}: rect={cfg_a.get(key)!r} / circle={cfg_b.get(key)!r}')
-# ---------------------------------------------------------------- 输出
-print('=' * 60)
-print('圆表 / 方表 双 Module 同步性检查')
-print('=' * 60)
-for line in info:
-    print(f'  [info] {line}')
-for line in warnings:
-    print(f'  [warn] {line}')
-for line in errors:
-    print(f'  [错误] {line}')
-print('=' * 60)
-print(f'错误 {len(errors)} 项 / 警告 {len(warnings)} 项')
+print("=" * 60)
+print("单 Module 单包结构检查")
+print("=" * 60)
+for i in info:
+    print("  [info]", i)
+for e in errors:
+    print("  [ERROR]", e)
+print("=" * 60)
+print(f"错误 {len(errors)} 项")
 sys.exit(1 if errors else 0)
