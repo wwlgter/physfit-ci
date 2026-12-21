@@ -7,9 +7,18 @@
 
 离线物理题库 · **中考 1500 题 / 高考 2000 题** · 答完一题立刻出解析 · 错题可回顾 · 表冠操作 · 零权限零联网
 
-适配 **HUAWEI WATCH FIT 3 / FIT 4**（方屏 408×480）与 **GT 系列**（466×466 / 454×454 圆屏）。
-方表、圆表各自独立排版：圆表从 v1.0.1 起按圆屏安全区重新布局，不再被表圈裁切。
-当前版本 **v1.0.1**；未签名包大小：方表 405,912 B，圆表 405,979 B。
+**一个包同时适配圆屏和方屏**（从 v1.3.1 起不再拆包）。
+界面覆盖 **8 种 Lite Wearable 分辨率**：280×456 / 336×480 / 408×480 / 410×502 /
+390×390 / 396×396 / 454×454 / 466×466；圆屏下按内切圆安全区排版，不再被表圈裁切。
+当前版本 **v1.3.1**；未签名包大小：**406,025 B**（`physfit_unsigned.app`，单包）。
+
+### 可安装机型
+
+- **API 10 及以上的 Lite Wearable** 均可安装，例如 **GT 4 / GT 5 / GT 6 / GT 7 及其 Pro、
+  FIT 3 / FIT 4 / FIT 5 及其 Pro、WATCH D2 / WATCH D3** 等。
+- 本包最低 API 为 **10**（当前官方 CLT 6.1.1.280 的最低支持值）。
+- GT 2（API 5）/ GT 2 Pro（API 6）/ GT 3（API 6）/ FIT 2（API 6）/ WATCH D（API 6）
+  这些老机型需要旧版 SDK 另编一个包，**当前这个包装不上**，请不要在它们上面尝试。
 
 ---
 
@@ -17,8 +26,7 @@
 
 | 用途 | 文件 |
 | --- | --- |
-| 方表（FIT 3 / FIT 4） | [`dist-unsigned/physfit_rect_unsigned.app`](https://github.com/wwlgter/physfit-ci/blob/main/dist-unsigned/physfit_rect_unsigned.app) |
-| 圆表（GT 系列，466×466 / 454×454） | [`dist-unsigned/physfit_circle_unsigned.app`](https://github.com/wwlgter/physfit-ci/blob/main/dist-unsigned/physfit_circle_unsigned.app) |
+| 圆屏 + 方屏通用（单包） | [`dist-unsigned/physfit_unsigned.app`](https://github.com/wwlgter/physfit-ci/blob/main/dist-unsigned/physfit_unsigned.app) |
 | 安装工具 | 腕连手表助手 / 小白调试助手 / HOKIT，任选其一 |
 
 > 下载的是**未签名 `.app`**。华为应用必须签名，且签名与手表 UDID 绑定，作者签好的包只能装作者自己的表；用上面的工具按你的手表现场重签一次即可。
