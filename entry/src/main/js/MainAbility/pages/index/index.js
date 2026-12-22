@@ -310,7 +310,8 @@ export default {
 
         this.progText = (this.idx + 1) + ' / ' + this.qs.length;
         this.nextLabel = (this.idx + 1 >= this.qs.length) ? '查看成绩' : '下一题';
-        this.barW = Math.round(this.idx / this.qs.length * 100) + '%';
+        /* 进度条与“第 N / M 题”一致：进入第 N 题就显示 N / M */
+        this.barW = Math.round((this.idx + 1) / this.qs.length * 100) + '%';
     },
 
     /* ---------- 作答 ---------- */
@@ -406,25 +407,6 @@ export default {
         /* 本局已结束：作废这一批题，回首页后必须按当前设置重抽，避免下一局重复同一套题 */
         this.qs = null;
         this.qsMode = null;
-    },
-
-    tapAgain: function () {
-        vibrate('soft');
-        var self = this;
-        var gen = this._gen = this._gen + 1;
-        var mode = getCfg().difficulty;
-        this.vDone = false;
-        drawQuestions(function (err, qs) {
-            if (gen !== self._gen) { return; }
-            if (err || !qs || !qs.length) {
-                self.vHome = true;
-                self.tip = '题库读取失败';
-                return;
-            }
-            self.qs = qs;
-            self.qsMode = mode;
-            self.beginRound();
-        });
     },
 
     tapHome: function () {

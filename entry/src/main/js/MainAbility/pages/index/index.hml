@@ -92,10 +92,6 @@
         <text class="btn2T">错题回顾 · {{wrongN}} 题</text>
       </div>
 
-      <div class="btn" onclick="tapAgain">
-        <text class="btnT">再来一局</text>
-      </div>
-
       <div class="btn3" onclick="tapHome">
         <text class="btn3T">返回首页</text>
       </div>
