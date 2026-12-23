@@ -39,6 +39,7 @@ jobs:
         run: |
           python3 tools/check_sync.py .
           python3 tools/verify_project.py .
+          python3 tools/check_css_layout.py .
 
       - name: Build unsigned App (single module, all Lite Wearable)
         run: hvigorw assembleApp --mode project -p product=default -p buildMode=debug --no-daemon --accept-license
